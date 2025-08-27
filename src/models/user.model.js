@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from 'bcrypt';
 
 
-const userSchema = new Schema({
+const userSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
@@ -55,8 +55,8 @@ userSchema.pre('save', async function(next) {
     next()
 })
 
-userSchema.methods.isPasswordCorrect = async function(passwrod){
-    return await bcrypt.compare(passwrod, this.passwrod)
+userSchema.methods.isPasswordCorrect = async function(password){
+    return await bcrypt.compare(password, this.password)
 }
 
 userSchema.methods.generateAccessToken = function(){
@@ -71,6 +71,7 @@ userSchema.methods.generateAccessToken = function(){
         expiresIn: process.env.ACCESS_TOKEN_EXPIRY
     })
 }
+
 userSchema.methods.generateRefreshToken = function(){
     return jwt.sign({
         _id: this._id,
