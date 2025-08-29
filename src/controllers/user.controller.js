@@ -1,7 +1,7 @@
 import {asyncHandler} from "../utils/asyncHandler.js";
 import {ApiError} from "../utils/apiError.js"
 import {User} from "../models/user.model.js";
-import { uploadOnCloudinary, uploadOnCloudinary } from "../utils/cloudinary.js";
+import { uploadOnCloudinary} from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
@@ -116,7 +116,7 @@ const loginUser = asyncHandler(async(req, res) => {
         httpOnly: true,
         secure: true
     }
-
+    console.log("User login Successfully");
     return res
     .status(200)
     .cookie("accessToken", accessToken, options)
@@ -137,7 +137,7 @@ const loggedOutUser = asyncHandler(async(req, res) => {
         req.user._id,
         {
             $set: {
-                refreshToken: undefined
+                refreshToken: 1
             }
         },
         {
@@ -149,11 +149,11 @@ const loggedOutUser = asyncHandler(async(req, res) => {
         httpOnly: true,
         secure: true
     }
-
+    console.log("User logged out successfully")
     return res
     .status(200)
-    .clearCookie("accessToken", accessToken)
-    .clearCookie("refreshToken", refreshToken)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
     .json(new ApiResponse(200, {}, "User logged Out"))
 })
 
@@ -452,3 +452,28 @@ export {
     getUserChannelProfile,
     getWatchHistory 
 } 
+
+/**
+ * {
+    "statusCode": 200,
+    "data": {
+        "user": {
+            "_id": "68ac8950222311f17271fb92",
+            "username": "bharat2222",
+            "email": "bharat12345@gmail.com",
+            "fullname": "bharat",
+            "avatar": "http://res.cloudinary.com/dvpusef7d/image/upload/v1756137806/sfxgzysvuclawnnmih4e.png",
+            "coverImage": "http://res.cloudinary.com/dvpusef7d/image/upload/v1756137807/gm7cixmvjkippec6sx9q.png",
+            "watchHistory": [],
+            "createdAt": "2025-08-25T16:03:28.421Z",
+            "updatedAt": "2025-08-29T16:58:24.824Z",
+            "__v": 0
+        },
+        "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGFjODk1MDIyMjMxMWYxNzI3MWZiOTIiLCJlbWFpbCI6ImJoYXJhdDEyMzQ1QGdtYWlsLmNvbSIsInVzZXJuYW1lIjoiYmhhcmF0MjIyMiIsImZ1bGxOYW1lIjoiYmhhcmF0IiwiaWF0IjoxNzU2NDg2NzA0LCJleHAiOjE3NTY1NzMxMDR9.x5QkoElteRBDC18AkQGBHJ-8_pMl8_3UKLmx9WJle7Q",
+        "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGFjODk1MDIyMjMxMWYxNzI3MWZiOTIiLCJlbWFpbCI6ImJoYXJhdDEyMzQ1QGdtYWlsLmNvbSIsInVzZXJuYW1lIjoiYmhhcmF0MjIyMiIsImZ1bGxOYW1lIjoiYmhhcmF0IiwiaWF0IjoxNzU2NDg2NzA0LCJleHAiOjE3NTczNTA3MDR9.MTmX9uUfwfom8WgNErNHTQQ8DaYyyldCZU1ql6RsF3w"
+    },
+    "message": "User logged In successfully",
+    "success": true
+}
+ * 
+ */
