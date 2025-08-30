@@ -21,16 +21,16 @@ router.route("/register").post(
     ]),
     registerUser)
 
-    router.route('/login').post(loginUser)
-    router.route('/logout').post(verifyJWT, loggedOutUser)
+    router.route('/login').post(loginUser) //done
+    router.route('/logout').post(verifyJWT, loggedOutUser) //done
     router.route("/refresh-token").post(refreshAccessToken)
-    router.route('/change-password').post(verifyJWT, changeCurrentPassword)
-    router.route('/current-user').get(verifyJWT, getCurrentUser)
-    router.route('/update-account').patch(verifyJWT, updateAccountDetails) 
-    router.route('/avatart').patch(verifyJWT, upload.single("avatar"), updateUserAvatar)
-    router.route('/cover-image').patch(verifyJWT, upload.single('/coverImage'), updateUserCoverImage)
-    router.route('/c/:username').get(verifyJWT, getUserChannelProfile)
-    router.route('/history').get(verifyJWT, getWatchHistory)
+    router.route('/change-password').post(verifyJWT, changeCurrentPassword) //done
+    router.route('/current-user').get(verifyJWT, getCurrentUser) //done
+    router.route('/update-account').patch(verifyJWT, updateAccountDetails) //done
+    router.route('/avatar').patch(verifyJWT, upload.single("avatar"), updateUserAvatar) //done
+    router.route('/cover-image').patch(verifyJWT, upload.single('coverImage'), updateUserCoverImage)
+    router.route('/c/:username').get(verifyJWT, getUserChannelProfile) //done
+    router.route('/history').get(verifyJWT, getWatchHistory) //done
 
 
 export default router;

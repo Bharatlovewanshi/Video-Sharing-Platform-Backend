@@ -11,4 +11,4 @@ const subscriptionSchema = new Schema({
     },
 }, {timestamps: true})
 
-export const Subcription = mongoose.model("Subcription", subscriptionSchema)
+export const Subcription = mongoose.model("Subscription", subscriptionSchema)

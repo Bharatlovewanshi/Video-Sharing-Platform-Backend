@@ -22,6 +22,7 @@ const generateAccessAndRefreshTokens = async(userId) =>{
     }
 }
 
+//verified
 const registerUser = asyncHandler(async(req, res) => {
     
     const {fullname, email, username, password} = req.body;
@@ -30,9 +31,7 @@ const registerUser = asyncHandler(async(req, res) => {
     // if(fullName === ""){
     //     throw new ApiError(400, "fullName is required");
     // }
-    if(
-        [fullname, email, username, password].some((field) => field?.trim() === "")
-    ){
+    if([fullname, email, username, password].some((field) => field?.trim() === "")){
         throw new ApiError(400, "All fields are required");
     }
 
@@ -87,6 +86,7 @@ const registerUser = asyncHandler(async(req, res) => {
     )
 })
 
+//verified
 const loginUser = asyncHandler(async(req, res) => {
 
     const {email, username, password} = req.body;
@@ -132,6 +132,7 @@ const loginUser = asyncHandler(async(req, res) => {
     )
 })
 
+//verified
 const loggedOutUser = asyncHandler(async(req, res) => {
     await User.findByIdAndUpdate(
         req.user._id,
@@ -204,6 +205,7 @@ const refreshAccessToken = asyncHandler(async(req, res) => {
 
 })
 
+//verified
 const changeCurrentPassword = asyncHandler(async(req, res) => {
     const {oldPassword, newPassword} = req.body
 
@@ -216,23 +218,27 @@ const changeCurrentPassword = asyncHandler(async(req, res) => {
 
     user.password = newPassword
     await user.save({validateBeforeSave: false})
-
+    
+    console.log("Password updated successfully");
     return res
     .status(200)
     .json(new ApiResponse(200, {}, "Passwrod change successfully"))
 
 })
 
+//verified
 const getCurrentUser = asyncHandler(async(req, res) => {
+
     return res
     .status(200)
     .json(200, req.user, "current user fetched successfully")
 
 })
 
+//verified
 const updateAccountDetails = asyncHandler(async(req, res) => {
     const {fullname, email} = req.body
-
+    
     if(!fullname || !email){
         throw new ApiError(400, "All fields are required")
     }
@@ -248,13 +254,15 @@ const updateAccountDetails = asyncHandler(async(req, res) => {
         {new: true}     
     ).select("-password")
 
+    console.log("Upadate profile successfully");
     return res
     .status(200)
     .json(new ApiResponse(200, user, "Account details updated successfully"))
 })
 
+//verified
 const updateUserAvatar = asyncHandler(async(req, res) => {
-    const avatarLocalPath = req.files?.path
+    const avatarLocalPath = req.file?.path
 
     if(!avatarLocalPath){
         throw new ApiError(400, "Avatar file is missing")
@@ -276,6 +284,8 @@ const updateUserAvatar = asyncHandler(async(req, res) => {
         {new: true}
     ).select("-password")
 
+    console.log("updated UserAvatar successfully");
+    
     return res
     .status(200)
     .json(
@@ -284,7 +294,7 @@ const updateUserAvatar = asyncHandler(async(req, res) => {
 })
 
 const updateUserCoverImage = asyncHandler(async(req, res) => {
-    const coverImageLocalPath = req.files?.path
+    const coverImageLocalPath = req.file?.path
 
     if(!coverImageLocalPath){
         throw new ApiError(400, "Cover Image files is missing")
@@ -313,6 +323,7 @@ const updateUserCoverImage = asyncHandler(async(req, res) => {
     )
 })
 
+//done
 const getUserChannelProfile = asyncHandler(async(req, res) => {
     const {username} = req.params
 
@@ -328,7 +339,7 @@ const getUserChannelProfile = asyncHandler(async(req, res) => {
         },
         {
             $lookup: {
-                form: "Subcription",
+                from: "Subcription",
                 localField: "_id",
                 foreignField: "channel",
                 as: "subscribers"
@@ -336,7 +347,7 @@ const getUserChannelProfile = asyncHandler(async(req, res) => {
         },
         {
             $lookup: {
-                form: "Subcription",
+                from: "Subcription",
                 localField: "_id",
                 foreignField: "subscriber",
                 as: "subscribedTo"
@@ -351,7 +362,7 @@ const getUserChannelProfile = asyncHandler(async(req, res) => {
                     $size: "$subscribedTo"
                 },
                 isSubscribed: {
-                    $condition: {
+                    $cond: {
                         if: {$in: [req.user?._id, "$subscribers.subscriber"]},
                         then: true,
                         else: false
@@ -379,13 +390,14 @@ const getUserChannelProfile = asyncHandler(async(req, res) => {
 
     return res
     .status(200)
-    .json(
+    .json( 
         new ApiResponse(200, channel[0], "User channel fetched successfully")
     )
 
 
 })
 
+//done
 const getWatchHistory = asyncHandler(async(req, res) => {
     const user = await User.aggregate([
         {
@@ -451,29 +463,5 @@ export {
     updateUserCoverImage,
     getUserChannelProfile,
     getWatchHistory 
-} 
+};
 
-/**
- * {
-    "statusCode": 200,
-    "data": {
-        "user": {
-            "_id": "68ac8950222311f17271fb92",
-            "username": "bharat2222",
-            "email": "bharat12345@gmail.com",
-            "fullname": "bharat",
-            "avatar": "http://res.cloudinary.com/dvpusef7d/image/upload/v1756137806/sfxgzysvuclawnnmih4e.png",
-            "coverImage": "http://res.cloudinary.com/dvpusef7d/image/upload/v1756137807/gm7cixmvjkippec6sx9q.png",
-            "watchHistory": [],
-            "createdAt": "2025-08-25T16:03:28.421Z",
-            "updatedAt": "2025-08-29T16:58:24.824Z",
-            "__v": 0
-        },
-        "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGFjODk1MDIyMjMxMWYxNzI3MWZiOTIiLCJlbWFpbCI6ImJoYXJhdDEyMzQ1QGdtYWlsLmNvbSIsInVzZXJuYW1lIjoiYmhhcmF0MjIyMiIsImZ1bGxOYW1lIjoiYmhhcmF0IiwiaWF0IjoxNzU2NDg2NzA0LCJleHAiOjE3NTY1NzMxMDR9.x5QkoElteRBDC18AkQGBHJ-8_pMl8_3UKLmx9WJle7Q",
-        "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGFjODk1MDIyMjMxMWYxNzI3MWZiOTIiLCJlbWFpbCI6ImJoYXJhdDEyMzQ1QGdtYWlsLmNvbSIsInVzZXJuYW1lIjoiYmhhcmF0MjIyMiIsImZ1bGxOYW1lIjoiYmhhcmF0IiwiaWF0IjoxNzU2NDg2NzA0LCJleHAiOjE3NTczNTA3MDR9.MTmX9uUfwfom8WgNErNHTQQ8DaYyyldCZU1ql6RsF3w"
-    },
-    "message": "User logged In successfully",
-    "success": true
-}
- * 
- */
